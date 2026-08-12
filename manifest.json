@@ -1,0 +1,101 @@
+{
+  "manifest_version": 2,
+  "name": "Reticle",
+  "version": "1.0.0",
+  "description": "Operator-controlled web application penetration testing assistant with strict scope management.",
+  "author": "Reticle Team",
+  "icons": {
+    "48": "icons/icon-48.svg",
+    "96": "icons/icon-48.svg"
+  },
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "webRequest",
+    "webRequestBlocking",
+    "webNavigation",
+    "storage",
+    "cookies",
+    "downloads",
+    "notifications",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "lib/scope.js",
+      "lib/passive.js",
+      "lib/active.js",
+      "lib/findings.js",
+      "lib/logger.js",
+      "lib/repeater.js",
+      "lib/spider.js",
+      "lib/intruder.js",
+      "lib/session.js",
+      "lib/auth.js",
+      "lib/timing.js",
+      "lib/websocket.js",
+      "lib/profiles.js",
+      "lib/diff.js",
+      "lib/injection-cmd.js",
+      "lib/injection-ldap.js",
+      "lib/injection-xxe.js",
+      "lib/injection-ssti.js",
+      "lib/injection-crlf.js",
+      "lib/injection-nosql.js",
+      "lib/js-analysis.js",
+      "lib/fingerprint.js",
+      "lib/subdomain.js",
+      "lib/api-schema.js",
+      "lib/ssrf.js",
+      "lib/deserialization.js",
+      "lib/open-redirect.js",
+      "lib/cors-deep.js",
+      "lib/smuggling.js",
+      "lib/idor.js",
+      "lib/rate-limit.js",
+      "lib/business-logic.js",
+      "lib/jwt.js",
+      "lib/report.js",
+      "lib/oast.js",
+      "lib/shortcuts.js",
+      "lib/auto-scan.js",
+      "lib/false-positive.js",
+      "lib/injection-html.js",
+      "lib/dom-xss.js",
+      "lib/retire-js.js",
+      "lib/auth-checks.js",
+      "lib/input-checks.js",
+      "lib/infra-checks.js",
+      "lib/client-checks.js",
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_icon": {
+      "48": "icons/icon-48.svg"
+    },
+    "default_title": "Reticle",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js", "content/websocket-hook.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    "panel/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "reticle@pentest.local",
+      "strict_min_version": "91.0"
+    }
+  }
+}

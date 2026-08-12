@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-row">
+        <h1 class="logo">Reticle</h1>
+        <div class="master-toggle">
+          <label class="switch" title="Arm/Disarm Reticle">
+            <input type="checkbox" id="arm-toggle">
+            <span class="slider"></span>
+          </label>
+          <span id="arm-status" class="status-text">DISARMED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="status-bar">
+      <span class="status-indicator" id="status-indicator"></span>
+      <span id="status-message">Inactive</span>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="scope">Scope</button>
+      <button class="tab" data-tab="modules">Modules</button>
+      <button class="tab" data-tab="findings">Findings</button>
+      <button class="tab" data-tab="actions">Actions</button>
+    </nav>
+
+    <!-- Scope Tab -->
+    <section class="tab-content active" id="tab-scope">
+      <div class="section">
+        <div class="row">
+          <label>Scope Enforcement</label>
+          <label class="switch small">
+            <input type="checkbox" id="scope-enabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="scope-actions">
+          <button id="add-current-domain" class="btn btn-sm">+ Add Current Domain</button>
+        </div>
+
+        <div class="add-rule">
+          <select id="rule-type">
+            <option value="domain">Domain</option>
+            <option value="path">Path</option>
+            <option value="regex">Regex</option>
+          </select>
+          <input type="text" id="rule-value" placeholder="e.g., *.example.com">
+          <select id="rule-include">
+            <option value="true">Include</option>
+            <option value="false">Exclude</option>
+          </select>
+          <button id="add-rule" class="btn btn-sm btn-primary">Add</button>
+        </div>
+
+        <div class="rules-list" id="rules-list">
+          <p class="empty-state">No scope rules defined</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modules Tab -->
+    <section class="tab-content" id="tab-modules">
+      <div class="section">
+        <div class="module-row">
+          <div>
+            <strong>Passive Reconnaissance</strong>
+            <p class="module-desc">Header analysis, cookie checks, info disclosure</p>
+          </div>
+          <label class="switch small">
+            <input type="checkbox" id="passive-enabled" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="module-row">
+          <div>
+            <strong>Active Testing</strong>
+            <p class="module-desc">XSS, SQLi, directory enumeration</p>
+          </div>
+          <label class="switch small">
+            <input type="checkbox" id="active-enabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <p class="warning-text" id="active-warning" style="display:none;">
+          ⚠️ Active testing sends additional requests to the target. Only enable with explicit authorization.
+        </p>
+      </div>
+    </section>
+
+    <!-- Findings Tab -->
+    <section class="tab-content" id="tab-findings">
+      <div class="section">
+        <div class="findings-summary" id="findings-summary">
+          <div class="severity-badge critical">0</div>
+          <div class="severity-badge high">0</div>
+          <div class="severity-badge medium">0</div>
+          <div class="severity-badge low">0</div>
+          <div class="severity-badge info">0</div>
+        </div>
+
+        <div class="findings-actions">
+          <button id="open-findings-panel" class="btn btn-sm">View Details</button>
+          <button id="export-json" class="btn btn-sm">Export JSON</button>
+          <button id="export-csv" class="btn btn-sm">Export CSV</button>
+          <button id="clear-findings" class="btn btn-sm btn-danger">Clear All</button>
+        </div>
+
+        <div class="findings-list" id="findings-list">
+          <p class="empty-state">No findings yet</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions Tab -->
+    <section class="tab-content" id="tab-actions">
+      <div class="section">
+        <h3>Quick Actions</h3>
+
+        <button id="action-reanalyze" class="btn btn-block">
+          🔄 Re-analyze Current Page
+        </button>
+
+        <button id="action-enumerate" class="btn btn-block">
+          📂 Enumerate Directories (Current Origin)
+        </button>
+
+        <button id="action-scan" class="btn btn-block btn-primary">
+          🎯 Full Scan (Current URL)
+        </button>
+
+        <button id="action-abort" class="btn btn-block btn-danger" style="display:none;">
+          ⛔ Abort Active Scan
+        </button>
+
+        <div id="scan-progress" class="progress" style="display:none;">
+          <div class="progress-bar" id="progress-bar"></div>
+          <span id="progress-text">Scanning...</span>
+        </div>
+
+        <hr style="border-color: var(--border); margin: 12px 0;">
+        <h3>Auto-Scan</h3>
+
+        <div class="row">
+          <label>Scan as you browse</label>
+          <label class="switch small">
+            <input type="checkbox" id="autoscan-enabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p class="module-desc" style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">
+          Automatically tests parameters, fingerprints technologies, and checks for vulnerabilities on every in-scope page you visit.
+        </p>
+        <div id="autoscan-status" style="font-size:11px; color:var(--text-secondary);"></div>
+
+        <hr style="border-color: var(--border); margin: 12px 0;">
+        <h3>Reporting</h3>
+
+        <button id="action-report" class="btn btn-block btn-primary">
+          📄 Generate Report (Filtered)
+        </button>
+        <p class="module-desc" style="font-size:11px; color:var(--text-secondary); margin-top:4px;">
+          Produces a professional HTML report with only confirmed, actionable findings. False positives and noise are excluded.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <a href="#" id="open-tools">Tools Panel</a>
+      <a href="#" id="open-options">Settings</a>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+
+  <!-- Custom Modal Dialog -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="../lib/shortcuts.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

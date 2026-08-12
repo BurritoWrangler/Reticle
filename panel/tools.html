@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Reticle - Tools</title>
+  <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <h1>Reticle</h1>
+        <span class="version">v1.0.0</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-panel="logger">
+          <span class="nav-icon">📋</span> HTTP Logger
+        </li>
+        <li class="nav-item" data-panel="repeater">
+          <span class="nav-icon">🔁</span> Repeater
+        </li>
+        <li class="nav-item" data-panel="intruder">
+          <span class="nav-icon">💣</span> Intruder
+        </li>
+        <li class="nav-item" data-panel="spider">
+          <span class="nav-icon">🕷️</span> Spider
+        </li>
+        <li class="nav-item" data-panel="websocket">
+          <span class="nav-icon">🔌</span> WebSocket
+        </li>
+        <li class="nav-item" data-panel="sessions">
+          <span class="nav-icon">🔑</span> Sessions
+        </li>
+        <li class="nav-item" data-panel="auth">
+          <span class="nav-icon">🔐</span> Auth Tester
+        </li>
+        <li class="nav-item" data-panel="timing">
+          <span class="nav-icon">⏱️</span> Blind SQLi
+        </li>
+        <li class="nav-item" data-panel="profiles">
+          <span class="nav-icon">📁</span> Profiles
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content">
+
+      <!-- ═══ HTTP Logger Panel ═══ -->
+      <section class="panel active" id="panel-logger">
+        <div class="panel-header">
+          <h2>HTTP Request Logger</h2>
+          <div class="panel-actions">
+            <button class="btn" id="logger-clear">Clear</button>
+            <button class="btn" id="logger-export-har">Export HAR</button>
+            <label class="toggle-label">
+              <input type="checkbox" id="logger-enabled" checked> Capture
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="logger-filter-url" placeholder="Filter by URL...">
+          <select id="logger-filter-method">
+            <option value="">All Methods</option>
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+            <option value="PATCH">PATCH</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+          <select id="logger-filter-status">
+            <option value="">All Status</option>
+            <option value="2xx">2xx Success</option>
+            <option value="3xx">3xx Redirect</option>
+            <option value="4xx">4xx Client Error</option>
+            <option value="5xx">5xx Server Error</option>
+          </select>
+          <button class="btn btn-sm" id="logger-refresh">Refresh</button>
+        </div>
+
+        <div class="split-view">
+          <div class="split-top">
+            <table class="data-table" id="logger-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Method</th>
+                  <th>URL</th>
+                  <th>Status</th>
+                  <th>Size</th>
+                  <th>Time</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="logger-tbody"></tbody>
+            </table>
+          </div>
+          <div class="split-bottom" id="logger-detail" style="display:none;">
+            <div class="detail-tabs">
+              <button class="detail-tab active" data-detail="request">Request</button>
+              <button class="detail-tab" data-detail="response">Response</button>
+            </div>
+            <div class="detail-content" id="logger-detail-content">
+              <pre id="logger-detail-text"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-bar" id="logger-stats"></div>
+      </section>
+
+      <!-- ═══ Repeater Panel ═══ -->
+      <section class="panel" id="panel-repeater">
+        <div class="panel-header">
+          <h2>Repeater</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="repeater-send">Send</button>
+            <button class="btn" id="repeater-clear">Clear History</button>
+          </div>
+        </div>
+
+        <div class="repeater-layout">
+          <div class="repeater-request">
+            <h3>Request</h3>
+            <div class="form-row">
+              <select id="repeater-method">
+                <option>GET</option>
+                <option>POST</option>
+                <option>PUT</option>
+                <option>DELETE</option>
+                <option>PATCH</option>
+                <option>HEAD</option>
+                <option>OPTIONS</option>
+              </select>
+              <input type="text" id="repeater-url" placeholder="https://target.com/path?param=value">
+            </div>
+            <div class="form-group">
+              <label>Headers (one per line: Name: Value)</label>
+              <textarea id="repeater-headers" rows="6" placeholder="Content-Type: application/json&#10;Authorization: Bearer token123"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Body</label>
+              <textarea id="repeater-body" rows="8" placeholder="Request body (for POST/PUT/PATCH)"></textarea>
+            </div>
+          </div>
+
+          <div class="repeater-response">
+            <h3>Response <span id="repeater-status" class="status-badge"></span></h3>
+            <div class="response-meta" id="repeater-meta"></div>
+            <div class="detail-tabs">
+              <button class="detail-tab active" data-rtab="headers">Headers</button>
+              <button class="detail-tab" data-rtab="body">Body</button>
+              <button class="detail-tab" data-rtab="raw">Raw</button>
+            </div>
+            <div class="response-content">
+              <pre id="repeater-response-content">Send a request to see the response</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="repeater-history">
+          <h3>History</h3>
+          <div id="repeater-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Intruder Panel ═══ -->
+      <section class="panel" id="panel-intruder">
+        <div class="panel-header">
+          <h2>Intruder</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="intruder-start">Start Attack</button>
+            <button class="btn btn-danger" id="intruder-abort" style="display:none;">Abort</button>
+            <button class="btn" id="intruder-clear">Clear Results</button>
+          </div>
+        </div>
+
+        <div class="intruder-config">
+          <div class="form-row">
+            <select id="intruder-attack-type">
+              <option value="sniper">Sniper (one position at a time)</option>
+              <option value="battering_ram">Battering Ram (all positions, same payload)</option>
+              <option value="pitchfork">Pitchfork (parallel lists)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Target Request</label>
+            <div class="form-row">
+              <select id="intruder-method">
+                <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+              </select>
+              <input type="text" id="intruder-url" placeholder="https://target.com/path?param=§value§">
+            </div>
+            <textarea id="intruder-body" rows="4" placeholder="Request body (use §markers§ for positions)"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Positions (auto-detected from URL params, or mark with §)</label>
+            <div id="intruder-positions" class="positions-list"></div>
+            <button class="btn btn-sm" id="intruder-add-position">+ Add Position</button>
+          </div>
+
+          <div class="form-group">
+            <label>Payloads</label>
+            <div class="form-row">
+              <select id="intruder-wordlist">
+                <option value="">-- Select Built-in Wordlist --</option>
+                <option value="xss_basic">XSS Basic</option>
+                <option value="sqli_basic">SQLi Basic</option>
+                <option value="sqli_time">SQLi Time-Based</option>
+                <option value="traversal">Path Traversal</option>
+                <option value="auth_bypass">Auth Bypass</option>
+                <option value="common_params">Common Params</option>
+                <option value="common_dirs">Common Dirs</option>
+                <option value="fuzz_special">Fuzz Special Chars</option>
+              </select>
+              <button class="btn btn-sm" id="intruder-load-wordlist">Load</button>
+            </div>
+            <textarea id="intruder-payloads" rows="8" placeholder="One payload per line..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Delay (ms)</label>
+              <input type="number" id="intruder-delay" value="200" min="0">
+            </div>
+            <div class="form-group">
+              <label>Timeout (ms)</label>
+              <input type="number" id="intruder-timeout" value="15000" min="1000">
+            </div>
+          </div>
+        </div>
+
+        <div class="intruder-progress" id="intruder-progress" style="display:none;">
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="intruder-progress-bar"></div>
+          </div>
+          <span id="intruder-progress-text">0 / 0</span>
+        </div>
+
+        <div class="intruder-results">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Payload</th>
+                <th>Status</th>
+                <th>Size</th>
+                <th>Time</th>
+                <th>Anomalies</th>
+              </tr>
+            </thead>
+            <tbody id="intruder-results-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══ Spider Panel ═══ -->
+      <section class="panel" id="panel-spider">
+        <div class="panel-header">
+          <h2>Spider / Crawler</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="spider-start">Start Crawl</button>
+            <button class="btn btn-danger" id="spider-abort" style="display:none;">Abort</button>
+          </div>
+        </div>
+
+        <div class="spider-config">
+          <div class="form-row">
+            <input type="text" id="spider-url" placeholder="Start URL (must be in scope)">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Max Depth</label>
+              <input type="number" id="spider-depth" value="5" min="1" max="20">
+            </div>
+            <div class="form-group">
+              <label>Max Pages</label>
+              <input type="number" id="spider-max-pages" value="200" min="1" max="5000">
+            </div>
+            <div class="form-group">
+              <label>Delay (ms)</label>
+              <input type="number" id="spider-delay" value="300" min="0">
+            </div>
+            <label class="toggle-label">
+              <input type="checkbox" id="spider-robots" checked> Respect robots.txt
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="spider-js"> Parse JS URLs
+            </label>
+          </div>
+        </div>
+
+        <div class="spider-status" id="spider-status" style="display:none;">
+          <span id="spider-status-text">Crawling...</span>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="spider-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="spider-results">
+          <div class="tabs-inline">
+            <button class="tab-btn active" data-stab="sitemap">Sitemap (<span id="spider-count-pages">0</span>)</button>
+            <button class="tab-btn" data-stab="forms">Forms (<span id="spider-count-forms">0</span>)</button>
+            <button class="tab-btn" data-stab="params">Parameters</button>
+          </div>
+
+          <div class="stab-content active" id="stab-sitemap">
+            <table class="data-table">
+              <thead><tr><th>URL</th><th>Status</th><th>Title</th><th>Depth</th><th>Links</th></tr></thead>
+              <tbody id="spider-sitemap-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="stab-content" id="stab-forms">
+            <div id="spider-forms-list"></div>
+          </div>
+
+          <div class="stab-content" id="stab-params">
+            <div id="spider-params-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ WebSocket Panel ═══ -->
+      <section class="panel" id="panel-websocket">
+        <div class="panel-header">
+          <h2>WebSocket Inspector</h2>
+          <div class="panel-actions">
+            <label class="toggle-label">
+              <input type="checkbox" id="ws-enabled"> Capture
+            </label>
+            <button class="btn" id="ws-clear">Clear</button>
+            <button class="btn" id="ws-analyze">Analyze</button>
+          </div>
+        </div>
+
+        <div class="ws-connections">
+          <h3>Connections</h3>
+          <table class="data-table">
+            <thead><tr><th>#</th><th>URL</th><th>Status</th><th>Sent</th><th>Received</th></tr></thead>
+            <tbody id="ws-connections-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="ws-frames">
+          <h3>Frames <input type="text" id="ws-frame-filter" placeholder="Filter frames..." class="inline-input"></h3>
+          <div class="frame-list" id="ws-frame-list"></div>
+        </div>
+
+        <div class="ws-replay" style="display:none;" id="ws-replay-section">
+          <h3>Replay / Fuzz</h3>
+          <textarea id="ws-replay-data" rows="4" placeholder="Frame data to send..."></textarea>
+          <div class="form-row">
+            <button class="btn btn-primary" id="ws-replay-send">Send Frame</button>
+            <button class="btn" id="ws-replay-fuzz">Generate Fuzz Payloads</button>
+          </div>
+        </div>
+
+        <div class="ws-analysis" id="ws-analysis" style="display:none;"></div>
+      </section>
+
+      <!-- ═══ Session Analysis Panel ═══ -->
+      <section class="panel" id="panel-sessions">
+        <div class="panel-header">
+          <h2>Session Token Analysis</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="session-start-watch">Start Watching</button>
+            <button class="btn" id="session-stop-watch" style="display:none;">Stop</button>
+            <button class="btn" id="session-analyze">Analyze</button>
+            <button class="btn" id="session-clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="session-config">
+          <div class="form-group">
+            <label>Cookie names to watch (comma-separated, leave empty for auto-detect)</label>
+            <input type="text" id="session-cookie-names" placeholder="PHPSESSID, session, token">
+          </div>
+        </div>
+
+        <div class="session-samples">
+          <h3>Collected Samples (<span id="session-sample-count">0</span>)</h3>
+          <div class="sample-list" id="session-sample-list"></div>
+        </div>
+
+        <div class="session-analysis" id="session-analysis" style="display:none;">
+          <h3>Analysis Results</h3>
+          <div id="session-analysis-content"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Auth Tester Panel ═══ -->
+      <section class="panel" id="panel-auth">
+        <div class="panel-header">
+          <h2>Authentication Tester</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="auth-start">Test Credentials</button>
+            <button class="btn btn-danger" id="auth-abort" style="display:none;">Abort</button>
+          </div>
+        </div>
+
+        <div class="auth-config">
+          <div class="form-group">
+            <label>Login Form URL</label>
+            <input type="text" id="auth-url" placeholder="https://target.com/login">
+            <button class="btn btn-sm" id="auth-detect">Auto-Detect Forms</button>
+          </div>
+
+          <div id="auth-detected-forms" style="display:none;">
+            <h4>Detected Login Forms</h4>
+            <div id="auth-forms-list"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username Field</label>
+              <input type="text" id="auth-user-field" placeholder="username">
+            </div>
+            <div class="form-group">
+              <label>Password Field</label>
+              <input type="text" id="auth-pass-field" placeholder="password">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Credentials (one per line: username:password)</label>
+            <textarea id="auth-credentials" rows="8" placeholder="admin:admin&#10;admin:password&#10;root:root&#10;(Leave empty to use built-in default list)"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Delay (ms)</label>
+              <input type="number" id="auth-delay" value="1000" min="100">
+            </div>
+            <div class="form-group">
+              <label>Max Attempts</label>
+              <input type="number" id="auth-max" value="20" min="1">
+            </div>
+            <label class="toggle-label">
+              <input type="checkbox" id="auth-lockout" checked> Detect Lockout
+            </label>
+          </div>
+        </div>
+
+        <div class="auth-results" id="auth-results" style="display:none;">
+          <h3>Results</h3>
+          <div id="auth-results-content"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Blind SQLi Panel ═══ -->
+      <section class="panel" id="panel-timing">
+        <div class="panel-header">
+          <h2>Blind SQL Injection (Time-Based)</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="timing-start">Test Parameter</button>
+            <button class="btn btn-danger" id="timing-abort" style="display:none;">Abort</button>
+          </div>
+        </div>
+
+        <div class="timing-config">
+          <div class="form-group">
+            <label>Target URL (with parameters)</label>
+            <input type="text" id="timing-url" placeholder="https://target.com/page?id=1&name=test">
+          </div>
+          <div class="form-group">
+            <label>Parameter to test</label>
+            <input type="text" id="timing-param" placeholder="id">
+          </div>
+          <div class="form-row">
+            <label class="toggle-label"><input type="checkbox" id="timing-mysql" checked> MySQL</label>
+            <label class="toggle-label"><input type="checkbox" id="timing-mssql" checked> MSSQL</label>
+            <label class="toggle-label"><input type="checkbox" id="timing-postgres" checked> PostgreSQL</label>
+            <label class="toggle-label"><input type="checkbox" id="timing-oracle"> Oracle</label>
+            <label class="toggle-label"><input type="checkbox" id="timing-sqlite"> SQLite</label>
+          </div>
+          <div class="form-row">
+            <button class="btn" id="timing-test-all">Test All Parameters</button>
+            <button class="btn" id="timing-boolean">Boolean-Based Test</button>
+          </div>
+        </div>
+
+        <div class="timing-results" id="timing-results" style="display:none;">
+          <h3>Results</h3>
+          <div id="timing-results-content"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Profiles Panel ═══ -->
+      <section class="panel" id="panel-profiles">
+        <div class="panel-header">
+          <h2>Engagement Profiles</h2>
+          <div class="panel-actions">
+            <button class="btn btn-primary" id="profiles-save">Save Current</button>
+            <button class="btn" id="profiles-import">Import</button>
+            <button class="btn" id="profiles-export-all">Export All</button>
+          </div>
+        </div>
+
+        <div class="profiles-save-form" id="profiles-save-form" style="display:none;">
+          <div class="form-row">
+            <input type="text" id="profiles-name" placeholder="Profile name (e.g., Client A - Phase 1)">
+            <input type="text" id="profiles-desc" placeholder="Description">
+            <button class="btn btn-primary btn-sm" id="profiles-confirm-save">Save</button>
+            <button class="btn btn-sm" id="profiles-cancel-save">Cancel</button>
+          </div>
+        </div>
+
+        <div class="profiles-list" id="profiles-list">
+          <p class="empty-state">No saved profiles</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="tools.js"></script>
+</body>
+</html>

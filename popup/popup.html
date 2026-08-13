@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -150,7 +151,7 @@
           <span id="progress-text">Scanning...</span>
         </div>
 
-        <hr style="border-color: var(--border); margin: 12px 0;">
+        <hr>
         <h3>Auto-Scan</h3>
 
         <div class="row">
@@ -160,18 +161,18 @@
             <span class="slider"></span>
           </label>
         </div>
-        <p class="module-desc" style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">
+        <p class="module-desc">
           Automatically tests parameters, fingerprints technologies, and checks for vulnerabilities on every in-scope page you visit.
         </p>
-        <div id="autoscan-status" style="font-size:11px; color:var(--text-secondary);"></div>
+        <div id="autoscan-status" class="module-desc"></div>
 
-        <hr style="border-color: var(--border); margin: 12px 0;">
+        <hr>
         <h3>Reporting</h3>
 
         <button id="action-report" class="btn btn-block btn-primary">
           📄 Generate Report (Filtered)
         </button>
-        <p class="module-desc" style="font-size:11px; color:var(--text-secondary); margin-top:4px;">
+        <p class="module-desc">
           Produces a professional HTML report with only confirmed, actionable findings. False positives and noise are excluded.
         </p>
       </div>

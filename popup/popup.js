@@ -445,7 +445,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ── Initial Load ──
-  loadState();
+  // Retry loadState if background isn't ready yet (race condition on startup)
+  async function initLoad() {
+    try {
+      await loadState();
+    } catch (e) {
+      // Background script not ready — retry after a short delay
+      setTimeout(async () => {
+        try { await loadState(); } catch (e2) {}
+      }, 500);
+    }
+  }
+  initLoad();
 
   // ── Keyboard Shortcuts ──
   Shortcuts.init(async (action) => {

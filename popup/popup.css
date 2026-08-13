@@ -20,10 +20,18 @@
   box-sizing: border-box;
 }
 
+html {
+  width: 380px;
+  min-height: 200px;
+}
+
 body {
   width: 380px;
-  max-height: 560px;
+  min-width: 380px;
+  min-height: 200px;
+  max-height: 580px;
   overflow-y: auto;
+  overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 13px;
   background: var(--bg-primary);
@@ -32,6 +40,7 @@ body {
 
 .container {
   padding: 12px;
+  min-height: 180px;
 }
 
 /* Header */
@@ -462,6 +471,13 @@ body {
   font-size: 12px;
   text-align: center;
   padding: 20px;
+}
+
+/* Horizontal rule */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
 }
 
 /* Footer */

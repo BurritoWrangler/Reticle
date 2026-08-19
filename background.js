@@ -1349,6 +1349,108 @@
     },
 
     // ═══════════════════════════════
+    // RACE CONDITION TESTING
+    // ═══════════════════════════════
+    "race-test": async (msg) => {
+      if (!state.armed) return { result: { error: "Reticle is not armed" } };
+      if (!ScopeManager.isInScope(msg.request.url)) return { result: { error: "URL is out of scope" } };
+      const result = await RaceConditionTester.test(msg.request, msg.options || {});
+      result.findings.forEach((f) => FindingsManager.add(f));
+      return { result };
+    },
+
+    "race-abort": () => {
+      RaceConditionTester.abort();
+      return { success: true };
+    },
+
+    // ═══════════════════════════════
+    // MASS ASSIGNMENT
+    // ═══════════════════════════════
+    "mass-assign-test": async (msg) => {
+      if (!state.armed) return { result: { error: "Reticle is not armed" } };
+      if (!ScopeManager.isInScope(msg.url)) return { result: { error: "URL is out of scope" } };
+      const result = await MassAssignment.testEndpoint(msg.url, msg.body, msg.options || {});
+      result.findings.forEach((f) => FindingsManager.add(f));
+      return { result };
+    },
+
+    "mass-assign-abort": () => {
+      MassAssignment.abort();
+      return { success: true };
+    },
+
+    // ═══════════════════════════════
+    // OAUTH FLAWS
+    // ═══════════════════════════════
+    "oauth-detect": async (msg) => {
+      const endpoints = await OAuthFlaws.detectEndpoints(msg.origin);
+      return { endpoints };
+    },
+
+    "oauth-test-flow": async (msg) => {
+      if (!state.armed) return { result: { error: "Reticle is not armed" } };
+      const result = await OAuthFlaws.testAuthorizationFlow(msg.url, msg.options || {});
+      result.findings.forEach((f) => FindingsManager.add(f));
+      return { result };
+    },
+
+    "oauth-check-oidc": async (msg) => {
+      const result = await OAuthFlaws.checkOIDCConfig(msg.origin);
+      result.findings.forEach((f) => FindingsManager.add(f));
+      return { result };
+    },
+
+    "oauth-abort": () => {
+      OAuthFlaws.abort();
+      return { success: true };
+    },
+
+    // ═══════════════════════════════
+    // PAYLOAD ENCODER/DECODER
+    // ═══════════════════════════════
+    "encoder-transform": (msg) => {
+      const result = PayloadEncoder.transform(msg.input, msg.method);
+      if (result instanceof Promise) {
+        return result;
+      }
+      return result;
+    },
+
+    "encoder-chain": (msg) => {
+      return PayloadEncoder.chain(msg.input, msg.methods);
+    },
+
+    "encoder-auto-decode": (msg) => {
+      return { results: PayloadEncoder.autoDecode(msg.input) };
+    },
+
+    "encoder-get-methods": () => {
+      return { methods: PayloadEncoder.getAvailableMethods() };
+    },
+
+    // ═══════════════════════════════
+    // GRAPHQL ATTACKS
+    // ═══════════════════════════════
+    "graphql-test": async (msg) => {
+      if (!state.armed) return { result: { error: "Reticle is not armed" } };
+      if (!ScopeManager.isInScope(msg.url)) return { result: { error: "URL is out of scope" } };
+      const result = await GraphQLAttacks.testEndpoint(msg.url, msg.options || {});
+      result.findings.forEach((f) => FindingsManager.add(f));
+      return { result };
+    },
+
+    "graphql-introspection": async (msg) => {
+      const result = await GraphQLAttacks.testIntrospection(msg.url, msg.headers || []);
+      return { result };
+    },
+
+    "graphql-abort": () => {
+      GraphQLAttacks.abort();
+      return { success: true };
+    },
+
+    // ═══════════════════════════════
     // SHORTCUTS
     // ═══════════════════════════════
     "shortcuts-get-all": () => {

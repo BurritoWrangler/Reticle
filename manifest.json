@@ -67,6 +67,11 @@
       "lib/input-checks.js",
       "lib/infra-checks.js",
       "lib/client-checks.js",
+      "lib/race-condition.js",
+      "lib/mass-assignment.js",
+      "lib/oauth-flaws.js",
+      "lib/encoder.js",
+      "lib/graphql-attacks.js",
       "background.js"
     ]
   },
